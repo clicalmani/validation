@@ -16,7 +16,7 @@ class Validator
     const ERROR_SILENCE = 1;
     const ERROR_THROW   = 2;
 
-    private ?int $errorLevel = null;
+    private static ?int $errorLevel = null;
     private static array $passed    = [];
     private static array $errors    = [];
 
@@ -24,7 +24,7 @@ class Validator
 
     public function __construct(int $error_level = self::ERROR_THROW)
     {
-        $this->errorLevel = $error_level;
+        self::$errorLevel = $error_level;
     }
 
     /**
@@ -240,12 +240,12 @@ class Validator
 
     public static function setErrorLevel(int $error_level = self::ERROR_THROW) : void
     {
-        $this->errorLevel = $error_level;
+        self::$errorLevel = $error_level;
     }
 
     public static function getErrorLevel() : int
     {
-        return $this->errorLevel ?? self::ERROR_THROW;
+        return self::$errorLevel ?? self::ERROR_THROW;
     }
 
     public function passed(string $parameter) : void
@@ -257,7 +257,7 @@ class Validator
     {
         static::$passed = [];
         static::$errors = [];
-        $this->errorLevel = null;
+        self::$errorLevel = null;
     }
 
     private function log(string $parameter, string $message, Rule $rule): void
