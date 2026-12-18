@@ -149,7 +149,7 @@ class FileValidator extends Rule
             if ($this->options['allowEmpty'] ?? false) {
                 return true;
             }
-            $this->addError("No file was uploaded or the uploaded file is invalid.");
+            $this->addError("No file was uploaded or the uploaded file is invalid.", rule: 'allowEmpty');
             return false;
         }
 
@@ -295,7 +295,7 @@ class FileValidator extends Rule
 
         if ($error !== UPLOAD_ERR_OK) {
             $message = $this->getUploadErrorMessage($error);
-            $this->addError($message);
+            $this->addError($message, rule: 'invalid');
             return false;
         }
 
@@ -334,14 +334,14 @@ class FileValidator extends Rule
 
         if ($min = $this->options['min'] ?? null) {
             if ($size < $min) {
-                $this->addError("The file size is too small. Minimum required size: " . $this->formatSize($min));
+                $this->addError("The file size is too small. Minimum required size: " . $this->formatSize($min), rule: 'min');
                 return false;
             }
         }
 
         if ($max = $this->options['max'] ?? null) {
             if ($size > $max) {
-                $this->addError("The file size is too large. Maximum allowed size: " . $this->formatSize($max));
+                $this->addError("The file size is too large. Maximum allowed size: " . $this->formatSize($max), rule: 'max');
                 return false;
             }
         }
@@ -366,7 +366,7 @@ class FileValidator extends Rule
         $extension = strtolower(pathinfo((string) ($file['name'] ?? ''), PATHINFO_EXTENSION));
 
         if (!in_array($extension, $extensions, true)) {
-            $this->addError("The extension '{$extension}' is not allowed. Allowed extensions: " . implode(', ', $extensions));
+            $this->addError("The extension '{$extension}' is not allowed. Allowed extensions: " . implode(', ', $extensions), rule: 'ext');
             return false;
         }
 
@@ -390,7 +390,7 @@ class FileValidator extends Rule
         $mimeType = $file['type'] ?? (file_exists($file['tmp_name'] ?? '') ? mime_content_type($file['tmp_name']) : '');
 
         if (!in_array(strtolower((string) $mimeType), $mimes, true)) {
-            $this->addError("The MIME type '{$mimeType}' is not allowed. Allowed types: " . implode(', ', $mimes));
+            $this->addError("The MIME type '{$mimeType}' is not allowed. Allowed types: " . implode(', ', $mimes), rule: 'mime');
             return false;
         }
 
@@ -426,14 +426,14 @@ class FileValidator extends Rule
         // Validate Width
         if ($minWidth = $this->options['minWidth'] ?? null) {
             if ($width < $minWidth) {
-                $this->addError("The image width must be at least {$minWidth}px.");
+                $this->addError("The image width must be at least {$minWidth}px.", rule: 'minWidth');
                 return false;
             }
         }
 
         if ($maxWidth = $this->options['maxWidth'] ?? null) {
             if ($width > $maxWidth) {
-                $this->addError("The image width must not exceed {$maxWidth}px.");
+                $this->addError("The image width must not exceed {$maxWidth}px.", rule: 'maxWidth');
                 return false;
             }
         }
@@ -441,14 +441,14 @@ class FileValidator extends Rule
         // Validate Height
         if ($minHeight = $this->options['minHeight'] ?? null) {
             if ($height < $minHeight) {
-                $this->addError("The image height must be at least {$minHeight}px.");
+                $this->addError("The image height must be at least {$minHeight}px.", rule: 'minHeight');
                 return false;
             }
         }
 
         if ($maxHeight = $this->options['maxHeight'] ?? null) {
             if ($height > $maxHeight) {
-                $this->addError("The image height must not exceed {$maxHeight}px.");
+                $this->addError("The image height must not exceed {$maxHeight}px.", rule: 'maxHeight');
                 return false;
             }
         }
@@ -473,7 +473,7 @@ class FileValidator extends Rule
         $filename = (string) ($file['name'] ?? '');
 
         if (!preg_match($pattern, $filename)) {
-            $this->addError("The filename does not match the required format pattern.");
+            $this->addError("The filename does not match the required format pattern.", rule: 'filename');
             return false;
         }
 

@@ -25,7 +25,7 @@ class DateBase extends Rule
         if ($min = $this->options['min'] ?? null) {
             $minDate = $this->parseDateRange($min);
             if ($minDate && $this->parsedDate < $minDate) {
-                $this->addError("The date/time must be on or after " . $minDate->format('Y-m-d H:i:s'));
+                $this->addError("The date/time must be on or after " . $minDate->format('Y-m-d H:i:s'), rule: 'min');
                 return false;
             }
         }
@@ -33,7 +33,7 @@ class DateBase extends Rule
         if ($max = $this->options['max'] ?? null) {
             $maxDate = $this->parseDateRange($max);
             if ($maxDate && $this->parsedDate > $maxDate) {
-                $this->addError("The date/time must be on or before " . $maxDate->format('Y-m-d H:i:s'));
+                $this->addError("The date/time must be on or before " . $maxDate->format('Y-m-d H:i:s'), rule: 'max');
                 return false;
             }
         }

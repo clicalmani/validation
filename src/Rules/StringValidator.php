@@ -12,6 +12,7 @@ use Clicalmani\Validation\Rule;
  * - Built-in formats (email, url, uuid, ip, alpha, alnum, numeric, slug)
  * - Custom regular expressions (pattern)
  * - Character restrictions (noSpace, noSpecial)
+ * - Excluded values (not_in)
  * - Automatic sanitization (trim, lower, upper, ucfirst, ucwords, strip_tags, htmlspecialchars)
  * - Detailed error reporting and custom message replacements
  * 
@@ -110,6 +111,16 @@ class StringValidator extends Rule
                 'function' => fn(string $value) => filter_var($value, FILTER_VALIDATE_BOOLEAN)
             ],
             
+            // Forbidden values, comma separated (e.g. not_in:admin,root,test)
+            'not_in' => [
+                'required' => false,
+                'type' => 'array',
+                'function' => fn(string|array $value) => is_array($value)
+                    ? array_map('strval', $value)
+                    : array_map('trim', explode(',', $value)),
+                'validator' => fn(string|array $value) => !empty($value)
+            ],
+            
             // Custom failure error message template override
             'message' => [
                 'required' => false,
@@ -149,6 +160,11 @@ class StringValidator extends Rule
 
         if (($this->options['noSpecial'] ?? false) && preg_match('/[^a-zA-Z0-9 ]/', $string)) {
             $this->addError("The string must not contain special characters.");
+            return false;
+        }
+
+        // Forbidden values (checked on the sanitized value)
+        if (!$this->validateNotIn($string)) {
             return false;
         }
 
@@ -279,6 +295,33 @@ class StringValidator extends Rule
     }
 
     /**
+     * Validates that the string is not one of the forbidden values.
+     *
+     * @param string $value
+     * @return bool
+     */
+    private function validateNotIn(string $value): bool
+    {
+        $forbidden = $this->options['not_in'] ?? null;
+
+        if (empty($forbidden)) {
+            return true;
+        }
+
+        // Safety net if the option was not converted to an array
+        if (is_string($forbidden)) {
+            $forbidden = array_map('trim', explode(',', $forbidden));
+        }
+
+        if (in_array($value, $forbidden, true)) {
+            $this->addError("The string '{$value}' is not allowed.");
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
      * Validates string against predefined formats.
      *
      * @param string $value
@@ -341,21 +384,6 @@ class StringValidator extends Rule
      */
     public function message(): ?string
     {
-        $customMessage = $this->options['message'] ?? null;
-
-        if ($customMessage) {
-            return str_replace(
-                ['{value}', '{min}', '{max}', '{length}'],
-                [
-                    $this->parameter,
-                    $this->options['min'] ?? 'N/A',
-                    $this->options['max'] ?? 'N/A',
-                    $this->options['length'] ?? 'N/A'
-                ],
-                $customMessage
-            );
-        }
-
         return $this->errors[0] ?? "The string '{$this->parameter}' is invalid.";
     }
 

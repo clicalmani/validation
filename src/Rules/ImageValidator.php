@@ -311,7 +311,7 @@ class ImageValidator extends FileValidator
                 return true;
             }
 
-            $this->addError("Unable to read the target image file.");
+            $this->addError("Unable to read the target image file.", rule: 'allowEmpty');
             return false;
         }
 
@@ -319,14 +319,14 @@ class ImageValidator extends FileValidator
         $request = Request::current();
 
         if (!$request) {
-            $this->addError("Unable to resolve current request context.");
+            $this->addError("Unable to resolve current request context.", rule: 'invalid');
             return false;
         }
 
         $uploadedFile = $request->file($this->parameter);
 
         if (!$uploadedFile) {
-            $this->addError("No uploaded image file found in request context.");
+            $this->addError("No uploaded image file found in request context.", rule: 'invalid');
             return false;
         }
 
@@ -349,7 +349,7 @@ class ImageValidator extends FileValidator
         $imageInfo = @getimagesize($path);
 
         if ($imageInfo === false) {
-            $this->addError("The file is not a valid or readable image.");
+            $this->addError("The file is not a valid or readable image.", rule: 'invalid');
             return false;
         }
 
@@ -391,7 +391,7 @@ class ImageValidator extends FileValidator
         $allowedExtensions = array_unique(array_merge(...array_values(self::MAP)));
 
         if (!in_array(strtolower($extension), $allowedExtensions, true)) {
-            $this->addError("The extension '{$extension}' is not permitted for images.");
+            $this->addError("The extension '{$extension}' is not permitted for images.", rule: 'invalid');
             return false;
         }
 
@@ -410,14 +410,14 @@ class ImageValidator extends FileValidator
         // Width check
         if ($minWidth = $this->options['minWidth'] ?? null) {
             if ($width < $minWidth) {
-                $this->addError("The image width ({$width}px) is less than the minimum required ({$minWidth}px).");
+                $this->addError("The image width ({$width}px) is less than the minimum required ({$minWidth}px).", rule: 'minWidth');
                 return false;
             }
         }
 
         if ($maxWidth = $this->options['maxWidth'] ?? null) {
             if ($width > $maxWidth) {
-                $this->addError("The image width ({$width}px) exceeds the maximum allowed ({$maxWidth}px).");
+                $this->addError("The image width ({$width}px) exceeds the maximum allowed ({$maxWidth}px).", rule: 'maxWidth');
                 return false;
             }
         }
@@ -425,14 +425,14 @@ class ImageValidator extends FileValidator
         // Height check
         if ($minHeight = $this->options['minHeight'] ?? null) {
             if ($height < $minHeight) {
-                $this->addError("The image height ({$height}px) is less than the minimum required ({$minHeight}px).");
+                $this->addError("The image height ({$height}px) is less than the minimum required ({$minHeight}px).", rule: 'minHeight');
                 return false;
             }
         }
 
         if ($maxHeight = $this->options['maxHeight'] ?? null) {
             if ($height > $maxHeight) {
-                $this->addError("The image height ({$height}px) exceeds the maximum allowed ({$maxHeight}px).");
+                $this->addError("The image height ({$height}px) exceeds the maximum allowed ({$maxHeight}px).", rule: 'maxHeight');
                 return false;
             }
         }
@@ -449,7 +449,7 @@ class ImageValidator extends FileValidator
     protected function validateMimeType(string $mimeType): bool
     {
         if (!isset(self::MAP[$mimeType])) {
-            $this->addError("The MIME type '{$mimeType}' is not supported.");
+            $this->addError("The MIME type '{$mimeType}' is not supported.", rule: 'mime');
             return false;
         }
 
@@ -466,7 +466,7 @@ class ImageValidator extends FileValidator
     protected function validateRatio(int $width, int $height): bool
     {
         if ($height === 0) {
-            $this->addError("Invalid image dimensions (height is 0).");
+            $this->addError("Invalid image dimensions (height is 0).", rule: 'ratio');
             return false;
         }
 
@@ -477,14 +477,14 @@ class ImageValidator extends FileValidator
             [$rWidth, $rHeight] = explode(':', $exactRatio);
 
             if ((float) $rHeight === 0.0) {
-                $this->addError("Invalid target ratio configured.");
+                $this->addError("Invalid target ratio configured.", rule: 'ratio');
                 return false;
             }
 
             $expectedRatio = (float) $rWidth / (float) $rHeight;
 
             if (abs($ratio - $expectedRatio) > 0.01) {
-                $this->addError("The image aspect ratio ({$width}:{$height}) does not match the expected ratio ({$exactRatio}).");
+                $this->addError("The image aspect ratio ({$width}:{$height}) does not match the expected ratio ({$exactRatio}).", rule: 'ratio');
                 return false;
             }
         }
@@ -492,7 +492,7 @@ class ImageValidator extends FileValidator
         // Minimum ratio check
         if ($minRatio = $this->options['minRatio'] ?? null) {
             if ($ratio < $minRatio) {
-                $this->addError("The image ratio ({$ratio}) is less than the minimum allowed ratio ({$minRatio}).");
+                $this->addError("The image ratio ({$ratio}) is less than the minimum allowed ratio ({$minRatio}).", rule: 'minRatio');
                 return false;
             }
         }
@@ -500,7 +500,7 @@ class ImageValidator extends FileValidator
         // Maximum ratio check
         if ($maxRatio = $this->options['maxRatio'] ?? null) {
             if ($ratio > $maxRatio) {
-                $this->addError("The image ratio ({$ratio}) exceeds the maximum allowed ratio ({$maxRatio}).");
+                $this->addError("The image ratio ({$ratio}) exceeds the maximum allowed ratio ({$maxRatio}).", rule: 'maxRatio');
                 return false;
             }
         }

@@ -16,12 +16,12 @@ class NotInValidator extends InValidator
         $found = $this->matches($value);
 
         if ($found === null) {
-            $this->addError("The provided value is invalid.");
+            $this->addError("The provided value is invalid.", rule: 'invalid');
             return false;
         }
 
         if ($found) {
-            $this->addError("The value '" . (is_scalar($value) ? $value : json_encode($value)) . "' is not allowed.");
+            $this->addError("The value '" . (is_scalar($value) ? $value : json_encode($value)) . "' is not allowed.", rule: 'invalid');
             return false;
         }
 

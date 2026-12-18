@@ -112,7 +112,7 @@ class NumericValidator extends NumberValidator
         $value = $this->sanitizeNumeric($value);
         
         if ($value === null) {
-            $this->addError("The provided value is not a valid number.");
+            $this->addError("The provided value is not a valid number.", rule: 'invalid');
             return false;
         }
 
@@ -198,28 +198,28 @@ class NumericValidator extends NumberValidator
         switch ($format) {
             case 'integer':
                 if (!is_int($value) || !(is_float($value) && floor($value) === $value)) {
-                    $this->addError("The number must be an integer.");
+                    $this->addError("The number must be an integer.", rule: 'format');
                     return false;
                 }
                 break;
 
             case 'decimal':
                 if (!is_float($value) && !preg_match('/^\d+\.\d+$/', (string) $value)) {
-                    $this->addError("The number must be a decimal.");
+                    $this->addError("The number must be a decimal.", rule: 'format');
                     return false;
                 }
                 break;
 
             case 'percentage':
                 if (!is_numeric($value) || $value < 0 || $value > 100) {
-                    $this->addError("The number must be a valid percentage between 0 and 100.");
+                    $this->addError("The number must be a valid percentage between 0 and 100.", rule: 'format');
                     return false;
                 }
                 break;
 
             case 'currency':
                 if (!is_numeric($value) || $value < 0) {
-                    $this->addError("The number must be a valid positive currency amount.");
+                    $this->addError("The number must be a valid positive currency amount.", rule: 'format');
                     return false;
                 }
                 break;
@@ -274,7 +274,7 @@ class NumericValidator extends NumberValidator
         }
 
         if ($this->countDecimals($value) > $precision) {
-            $this->addError("The number must not have more than {$precision} decimal place(s).");
+            $this->addError("The number must not have more than {$precision} decimal place(s).", rule: 'precision');
             return false;
         }
 
@@ -343,7 +343,7 @@ class NumericValidator extends NumberValidator
         // Handle zero allowance constraint
         if (!($this->options['allowZero'] ?? true)) {
             if ($value == 0) {
-                $this->addError("The number cannot be equal to zero.");
+                $this->addError("The number cannot be equal to zero.", rule: 'allowZero');
                 return null;
             }
         }

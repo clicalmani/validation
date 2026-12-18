@@ -84,13 +84,13 @@ class IntegerValidator extends NumberValidator
         $int = $this->sanitizeNumeric($value);
 
         if ($int === null) {
-            $this->addError("The provided value is not a valid integer.");
+            $this->addError("The provided value is not a valid integer.", rule: 'invalid');
             return false;
         }
 
         // allowNegative:false => valeur absolue
         if ($int < 0 && !($this->options['allowNegative'] ?? true)) {
-            $this->addError("The number must not be negative."); 
+            $this->addError("The number must not be negative.", rule: 'allowNegative'); 
             return false;
         }
 
@@ -143,7 +143,7 @@ class IntegerValidator extends NumberValidator
     private function cleanValue(int $value): ?int
     {
         if (!($this->options['allowZero'] ?? true) && $value === 0) {
-            $this->addError("The number cannot be equal to zero.");
+            $this->addError("The number cannot be equal to zero.", rule: 'allowZero');
             return null;
         }
 
@@ -159,7 +159,7 @@ class IntegerValidator extends NumberValidator
     private function validateFormat(mixed $value): bool
     {
         if (!ctype_digit((string) $value)) {
-            $this->addError("The number must be an integer.");
+            $this->addError("The number must be an integer.", rule: 'invalid');
             return false;
         }
 

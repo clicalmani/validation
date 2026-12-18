@@ -138,7 +138,7 @@ class DateValidator extends DateBase
         $date = $this->normalizeDate($date);
 
         if ($date === null) {
-            $this->addError("The provided date is invalid or empty.");
+            $this->addError("The provided date is invalid or empty.", rule: 'invalid');
             return false;
         }
 
@@ -232,7 +232,7 @@ class DateValidator extends DateBase
         }
 
         if (!$parsed) {
-            $this->addError($this->getFormatErrorMessage($date, $formats));
+            $this->addError($this->getFormatErrorMessage($date, $formats), rule: 'format');
             return false;
         }
 
@@ -254,7 +254,7 @@ class DateValidator extends DateBase
         $parsedString = $this->parsedDate->format($this->validFormat ?? 'Y-m-d');
         
         if ($parsedString !== $date && !$this->isFormatEquivalent($date, $parsedString)) {
-            $this->addError("The date '{$date}' is invalid (day/month mismatch).");
+            $this->addError("The date '{$date}' is invalid (day/month mismatch).", rule: 'strict');
             return false;
         }
 
@@ -276,7 +276,7 @@ class DateValidator extends DateBase
             $date = $dt->format('Y-m-d');
             return true;
         } catch (Exception $e) {
-            $this->addError("The relative date '{$date}' is invalid.");
+            $this->addError("The relative date '{$date}' is invalid.", rule: 'relative');
             return false;
         }
     }

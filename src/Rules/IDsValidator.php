@@ -114,7 +114,7 @@ class IDsValidator extends IDValidator
         $ids = $this->normalizeIds($ids);
 
         if ($ids === null) {
-            $this->log("Invalid ID format.");
+            $this->log("Invalid ID format.", rule: 'invalid');
             return false;
         }
 
@@ -126,14 +126,14 @@ class IDsValidator extends IDValidator
         }
 
         if (empty($ids)) {
-            $this->log("No valid IDs provided.");
+            $this->log("No valid IDs provided.", rule: 'invalid');
             return false;
         }
 
         // 3. Validate maximum ID count limit
         if ($limit = $this->options['limit'] ?? null) {
             if (count($ids) > $limit) {
-                $this->log("The number of IDs exceeds the maximum limit of {$limit}.");
+                $this->log("The number of IDs exceeds the maximum limit of {$limit}.", rule: 'limit');
                 return false;
             }
         }
@@ -155,7 +155,7 @@ class IDsValidator extends IDValidator
 
         // 5. Evaluate overall validation result
         if (!empty($this->errors)) {
-            $this->log($this->formatErrors($this->errors));
+            $this->log($this->formatErrors($this->errors), rule: 'invalid');
             return false;
         }
 

@@ -117,7 +117,7 @@ class JsonValidator extends Rule
         // 1. Payload size check
         if ($this->options['maxSize'] ?? false) {
             if (is_string($value) && strlen($value) > $this->options['maxSize']) {
-                $this->addError("The JSON payload exceeds the maximum allowed size of " . $this->options['maxSize'] . " characters.");
+                $this->addError("The JSON payload exceeds the maximum allowed size of " . $this->options['maxSize'] . " characters.", rule: 'maxSize');
                 return false;
             }
         }
@@ -134,7 +134,7 @@ class JsonValidator extends Rule
             // 3. Native syntax/decoding error evaluation
             if (json_last_error() !== JSON_ERROR_NONE) {
                 $error = $this->getJsonError(json_last_error());
-                $this->addError("Invalid JSON: " . $error);
+                $this->addError("Invalid JSON: " . $error, rule: 'types');
                 return false;
             }
         }
@@ -149,7 +149,7 @@ class JsonValidator extends Rule
         // 5. Schema verification (if defined)
         if ($schema = $this->options['schema'] ?? null) {
             if (!is_array($decoded)) {
-                $this->addError("A schema can only be applied to a JSON object or array.");
+                $this->addError("A schema can only be applied to a JSON object or array.", rule: 'schema');
                 return false;
             }
 
@@ -183,7 +183,7 @@ class JsonValidator extends Rule
 
         foreach ($allowedTypes as $type) {
             if (!in_array($type, $types, true)) {
-                $this->addError("The type '{$type}' is not recognized. Allowed types: " . implode(', ', $types));
+                $this->addError("The type '{$type}' is not recognized. Allowed types: " . implode(', ', $types), rule: 'types');
                 return false;
             }
         }
@@ -193,7 +193,8 @@ class JsonValidator extends Rule
         if (!array_intersect($valueTypes, $allowedTypes)) {
             $this->addError(
                 "The JSON payload must be of type " . implode(' or ', $allowedTypes)
-                . ", but '" . ($valueTypes[0] ?? 'unknown') . "' was provided."
+                . ", but '" . ($valueTypes[0] ?? 'unknown') . "' was provided.",
+                rule: 'types'
             );
             return false;
         }
@@ -230,7 +231,7 @@ class JsonValidator extends Rule
         if (isset($schema['required']) && is_array($schema['required'])) {
             foreach ($schema['required'] as $key) {
                 if (!array_key_exists($key, $data)) {
-                    $this->addError("The required key '{$key}' is missing from the JSON payload.");
+                    $this->addError("The required key '{$key}' is missing from the JSON payload.", rule: 'schema');
                     return false;
                 }
             }
@@ -250,7 +251,8 @@ class JsonValidator extends Rule
                     if (!array_intersect($valueTypes, $types)) {
                         $this->addError(
                             "Property '{$key}' must be of type " . implode(' or ', $types)
-                            . ", but '" . ($valueTypes[0] ?? 'unknown') . "' was provided."
+                            . ", but '" . ($valueTypes[0] ?? 'unknown') . "' was provided.",
+                            rule: 'types'
                         );
                         return false;
                     }
@@ -260,12 +262,12 @@ class JsonValidator extends Rule
                     $match = @preg_match($property['pattern'], $data[$key]);
 
                     if ($match === false) {
-                        $this->addError("Property '{$key}' has an invalid validation pattern.");
+                        $this->addError("Property '{$key}' has an invalid validation pattern.", rule: 'schema');
                         return false;
                     }
 
                     if ($match === 0) {
-                        $this->addError("Property '{$key}' does not match the expected format pattern.");
+                        $this->addError("Property '{$key}' does not match the expected format pattern.", rule: 'schema');
                         return false;
                     }
                 }

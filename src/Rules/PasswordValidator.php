@@ -159,7 +159,7 @@ class PasswordValidator extends Rule
     public function validate(mixed &$value): bool
     {
         if (!is_string($value)) {
-            $this->addError("The password must be a string.");
+            $this->addError("The password must be a string.", rule: 'invalid');
             return false;
         }
 
@@ -172,7 +172,7 @@ class PasswordValidator extends Rule
 
         // 2. Espaces
         if (($this->options['noSpace'] ?? true) && str_contains($password, ' ')) {
-            $this->addError("The password must not contain spaces.");
+            $this->addError("The password must not contain spaces.", rule: 'noSpace');
             return false;
         }
 
@@ -188,7 +188,7 @@ class PasswordValidator extends Rule
 
         // 5. Mots de passe courants (activé par défaut, désactivable avec common:false)
         if (($this->options['common'] ?? true) && $this->isCommonPassword($password)) {
-            $this->addError("The password is too common. Please choose a more secure password.");
+            $this->addError("The password is too common. Please choose a more secure password.", rule: 'common');
             return false;
         }
 
@@ -213,7 +213,7 @@ class PasswordValidator extends Rule
         // Exact length check
         if ($exactLength = $this->options['length'] ?? null) {
             if ($length !== $exactLength) {
-                $this->addError("The password must be exactly {$exactLength} characters long.");
+                $this->addError("The password must be exactly {$exactLength} characters long.", rule: 'length');
                 return false;
             }
             return true;
@@ -222,7 +222,7 @@ class PasswordValidator extends Rule
         // Minimum length check
         if ($min = $this->options['min'] ?? 8) {
             if ($length < $min) {
-                $this->addError("The password must be at least {$min} characters long.");
+                $this->addError("The password must be at least {$min} characters long.", rule: 'min');
                 return false;
             }
         }
@@ -230,7 +230,7 @@ class PasswordValidator extends Rule
         // Maximum length check
         if ($max = $this->options['max'] ?? 255) {
             if ($length > $max) {
-                $this->addError("The password must not exceed {$max} characters.");
+                $this->addError("The password must not exceed {$max} characters.", rule: 'max');
                 return false;
             }
         }
@@ -257,7 +257,7 @@ class PasswordValidator extends Rule
                 if ($char === $currentChar) {
                     $repeatCount++;
                     if ($repeatCount > $repeatLimit - 1) {
-                        $this->addError("The password must not contain more than {$repeatLimit} consecutive identical character(s).");
+                        $this->addError("The password must not contain more than {$repeatLimit} consecutive identical character(s).", rule: 'repeat');
                         return false;
                     }
                 } else {
@@ -289,22 +289,22 @@ class PasswordValidator extends Rule
         $hasSymbols = preg_match_all('/[^A-Za-z0-9]/', $value);
 
         if ($uppercase > 0 && $hasUppercase < $uppercase) {
-            $this->addError("The password must contain at least {$uppercase} uppercase letter(s).");
+            $this->addError("The password must contain at least {$uppercase} uppercase letter(s).", rule: 'uppercase');
             return false;
         }
 
         if ($lowercase > 0 && $hasLowercase < $lowercase) {
-            $this->addError("The password must contain at least {$lowercase} lowercase letter(s).");
+            $this->addError("The password must contain at least {$lowercase} lowercase letter(s).", rule: 'lowercase');
             return false;
         }
 
         if ($numbers > 0 && $hasNumbers < $numbers) {
-            $this->addError("The password must contain at least {$numbers} digit(s).");
+            $this->addError("The password must contain at least {$numbers} digit(s).", rule: 'numbers');
             return false;
         }
 
         if ($symbols > 0 && $hasSymbols < $symbols) {
-            $this->addError("The password must contain at least {$symbols} symbol(s).");
+            $this->addError("The password must contain at least {$symbols} symbol(s).", rule: 'symbols');
             return false;
         }
 
@@ -330,7 +330,7 @@ class PasswordValidator extends Rule
         ];
 
         if ($strengthOrder[$actualStrength] < $strengthOrder[$requiredStrength]) {
-            $this->addError("The password strength is too weak. Minimum required strength: {$requiredStrength}.");
+            $this->addError("The password strength is too weak. Minimum required strength: {$requiredStrength}.", rule: 'strength');
             return false;
         }
 

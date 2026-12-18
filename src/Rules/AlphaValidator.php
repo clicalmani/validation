@@ -108,7 +108,7 @@ class AlphaValidator extends StringValidator
         $parsedValue = $this->parseString($value);
 
         if ($parsedValue === null) {
-            $this->addError("The provided value is not a valid string.");
+            $this->addError("The provided value is not a valid string.", rule: 'invalid');
             return false;
         }
 
@@ -124,7 +124,7 @@ class AlphaValidator extends StringValidator
 
         // 4. Validate string matching pattern
         if (!preg_match($pattern, $value)) {
-            $this->addError($this->getErrorMessage($value));
+            $this->addError($this->getErrorMessage($value), rule: 'invalid');
             return false;
         }
 

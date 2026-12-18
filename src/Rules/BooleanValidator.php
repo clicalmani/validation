@@ -98,7 +98,7 @@ class BooleanValidator extends Rule
         $result = $this->parse($value);
 
         if ($result === null) {
-            $this->addError("The value '{value}' is not a valid boolean. Allowed values: true, false, 1, 0, yes, no, on, off.", $value);
+            $this->addError("The value '{value}' is not a valid boolean. Allowed values: true, false, 1, 0, yes, no, on, off.", $value, rule: 'invalid');
             return false;
         }
 

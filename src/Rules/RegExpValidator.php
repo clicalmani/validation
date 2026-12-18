@@ -124,7 +124,7 @@ class RegExpValidator extends Rule
         $value = $this->sanitizeValue($value);
         
         if ($value === null) {
-            $this->addError("The provided value is not a valid string.");
+            $this->addError("The provided value is not a valid string.", rule: 'invalid');
             return false;
         }
 
@@ -141,7 +141,7 @@ class RegExpValidator extends Rule
         // 4. Handle PCRE engine errors
         if ($result === false) {
             $error = preg_last_error();
-            $this->addError("Regular expression engine error: " . $this->getRegexError($error));
+            $this->addError("Regular expression engine error: " . $this->getRegexError($error), rule: 'pattern');
             return false;
         }
 
@@ -154,7 +154,7 @@ class RegExpValidator extends Rule
         }
 
         if (!$isValid) {
-            $this->addError($this->getErrorMessage($value));
+            $this->addError($this->getErrorMessage($value), rule: 'not');
             return false;
         }
 

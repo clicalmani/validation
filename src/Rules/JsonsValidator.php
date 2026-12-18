@@ -113,7 +113,7 @@ class JsonsValidator extends JsonValidator
         $value = $this->normalizeInput($value);
         
         if ($value === null) {
-            $this->addError("The provided JSON array is invalid.");
+            $this->addError("The provided JSON array is invalid.", rule: 'invalid');
             return false;
         }
 
@@ -163,9 +163,9 @@ class JsonsValidator extends JsonValidator
         // 6. Final state evaluation
         if (!empty($this->errors)) {
             if (count($this->errors) === 1) {
-                $this->addError($this->errors[0]);
+                $this->addError($this->errors[0], rule: 'itemValidator');
             } else {
-                $this->addError(count($this->errors) . " invalid JSON items out of " . count($value));
+                $this->addError(count($this->errors) . " invalid JSON items out of " . count($value), rule: 'schema');
             }
             return false;
         }
@@ -225,14 +225,14 @@ class JsonsValidator extends JsonValidator
 
         if ($min = $this->options['minItems'] ?? null) {
             if ($count < $min) {
-                $this->addError("The array must contain at least {$min} item(s), {$count} provided.");
+                $this->addError("The array must contain at least {$min} item(s), {$count} provided.", rule: 'minItems');
                 return false;
             }
         }
 
         if ($max = $this->options['maxItems'] ?? null) {
             if ($count > $max) {
-                $this->addError("The array must contain at most {$max} item(s), {$count} provided.");
+                $this->addError("The array must contain at most {$max} item(s), {$count} provided.", rule: 'maxItems');
                 return false;
             }
         }
@@ -278,7 +278,7 @@ class JsonsValidator extends JsonValidator
     private function validateWithCustomValidator(mixed $item, string $validatorClass): bool
     {
         if (!class_exists($validatorClass)) {
-            $this->addError("The custom validator class '{$validatorClass}' does not exist.");
+            $this->addError("The custom validator class '{$validatorClass}' does not exist.", rule: 'itemValidator');
             return false;
         }
 
@@ -287,7 +287,7 @@ class JsonsValidator extends JsonValidator
             $validator = new $validatorClass();
             return $validator->validate($item);
         } catch (Exception $e) {
-            $this->addError("Error in custom validator: " . $e->getMessage());
+            $this->addError("Error in custom validator: " . $e->getMessage(), rule: 'itemValidator');
             return false;
         }
     }
@@ -308,7 +308,7 @@ class JsonsValidator extends JsonValidator
         }
         
         if (!in_array($type, $allowedTypes, true)) {
-            $this->addError("Type '{$type}' is not supported. Allowed types: " . implode(', ', $allowedTypes));
+            $this->addError("Type '{$type}' is not supported. Allowed types: " . implode(', ', $allowedTypes), rule: 'types');
             return false;
         }
 

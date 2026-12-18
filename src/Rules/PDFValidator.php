@@ -124,7 +124,7 @@ class PDFValidator extends FileValidator
         $file = $this->getValidFile();
         
         if (empty($file)) {
-            $this->addError("Unable to read the PDF file.");
+            $this->addError("Unable to read the PDF file.", rule: 'invalid');
             return false;
         }
 
@@ -172,14 +172,14 @@ class PDFValidator extends FileValidator
         $path = (string) ($file['tmp_name'] ?? '');
         
         if (!file_exists($path)) {
-            $this->addError("The PDF file does not exist.");
+            $this->addError("The PDF file does not exist.", rule: 'mime');
             return false;
         }
 
         $mimeType = mime_content_type($path);
         
         if ($mimeType !== 'application/pdf') {
-            $this->addError("The file is not a valid PDF. Detected MIME type: {$mimeType}");
+            $this->addError("The file is not a valid PDF. Detected MIME type: {$mimeType}", rule: 'mime');
             return false;
         }
 
@@ -197,13 +197,13 @@ class PDFValidator extends FileValidator
         $path = (string) ($file['tmp_name'] ?? '');
         
         if (!file_exists($path) || !is_readable($path)) {
-            $this->addError("Unable to read the PDF file.");
+            $this->addError("Unable to read the PDF file.", rule: 'checkContent', rule: 'invalid');
             return false;
         }
 
         $handle = fopen($path, 'r');
         if (!$handle) {
-            $this->addError("Unable to open the PDF file.");
+            $this->addError("Unable to open the PDF file.", rule: 'checkContent', rule: 'invalid');
             return false;
         }
 
@@ -212,14 +212,14 @@ class PDFValidator extends FileValidator
 
         // Verify PDF header magic bytes signature
         if (!str_starts_with((string) $header, '%PDF')) {
-            $this->addError("The file does not start with a valid PDF signature (%PDF).");
+            $this->addError("The file does not start with a valid PDF signature (%PDF).", rule: 'invalid');
             return false;
         }
 
         // Verify End-Of-File marker (%%EOF) in footer
         $handle = fopen($path, 'r');
         if (!$handle) {
-            $this->addError("Unable to open the PDF file.");
+            $this->addError("Unable to open the PDF file.", rule: 'invalid');
             return false;
         }
 
@@ -228,7 +228,7 @@ class PDFValidator extends FileValidator
         fclose($handle);
 
         if (!str_contains((string) $footer, '%%EOF')) {
-            $this->addError("The PDF file is incomplete or corrupted (missing %%EOF marker).");
+            $this->addError("The PDF file is incomplete or corrupted (missing %%EOF marker).", rule: 'invalid');
             return false;
         }
 
@@ -246,7 +246,7 @@ class PDFValidator extends FileValidator
         $path = (string) ($file['tmp_name'] ?? '');
         
         if (!file_exists($path) || !is_readable($path)) {
-            $this->addError("Unable to read the PDF file.");
+            $this->addError("Unable to read the PDF file.", rule: 'checkContent');
             return false;
         }
 
@@ -255,7 +255,7 @@ class PDFValidator extends FileValidator
             $output = (string) shell_exec("pdftotext -q " . escapeshellarg($path) . " - 2>&1");
             
             if (str_contains($output, 'Error') || str_contains($output, 'Failed')) {
-                $this->addError("The PDF file appears to be corrupted.");
+                $this->addError("The PDF file appears to be corrupted.", rule: 'checkContent');
                 return false;
             }
         }
@@ -264,7 +264,7 @@ class PDFValidator extends FileValidator
         $content = (string) file_get_contents($path);
         
         if (!str_contains($content, 'obj') && !str_contains($content, 'endobj')) {
-            $this->addError("The PDF file does not contain valid PDF object structures.");
+            $this->addError("The PDF file does not contain valid PDF object structures.", rule: 'checkContent');
             return false;
         }
 
@@ -301,7 +301,7 @@ class PDFValidator extends FileValidator
             // Enforce minimum version limit
             if ($minVersion = $this->options['minVersion'] ?? null) {
                 if (version_compare($version, $minVersion, '<')) {
-                    $this->addError("The PDF version ({$version}) is lower than the required minimum version ({$minVersion}).");
+                    $this->addError("The PDF version ({$version}) is lower than the required minimum version ({$minVersion}).", rule: 'minVersion');
                     return false;
                 }
             }
@@ -309,7 +309,7 @@ class PDFValidator extends FileValidator
             // Enforce maximum version limit
             if ($maxVersion = $this->options['maxVersion'] ?? null) {
                 if (version_compare($version, $maxVersion, '>')) {
-                    $this->addError("The PDF version ({$version}) exceeds the maximum allowed version ({$maxVersion}).");
+                    $this->addError("The PDF version ({$version}) exceeds the maximum allowed version ({$maxVersion}).", rule: 'maxVersion');
                     return false;
                 }
             }
@@ -346,7 +346,7 @@ class PDFValidator extends FileValidator
         }
 
         if ($pageCount > $maxPages) {
-            $this->addError("The PDF contains {$pageCount} pages, which exceeds the maximum limit of {$maxPages} pages.");
+            $this->addError("The PDF contains {$pageCount} pages, which exceeds the maximum limit of {$maxPages} pages.", rule: 'maxPages');
             return false;
         }
 

@@ -103,12 +103,12 @@ class EnumValidator extends Rule
         $found = $this->matches($value);
 
         if ($found === null) {
-            $this->addError("The provided value is invalid.");
+            $this->addError("The provided value is invalid.", rule: 'invalid');
             return false;
         }
 
         if (!$found) {
-            $this->addError($this->getErrorMessage($value, $this->prepareList()));
+            $this->addError($this->getErrorMessage($value, $this->prepareList()), rule: 'invalid');
             return false;
         }
 

@@ -132,13 +132,13 @@ class EmailValidator extends Rule
         $input = $this->normalizeEmail($email);
 
         if ($input === '') {
-            $this->addError('The email address is required.');
+            $this->addError('The email address is required.', rule: 'invalid');
             return false;
         }
 
         // 1. Format validation
         if (!$this->validateFormat($input)) {
-            $this->addError($this->getErrorMessage($input, 'format'));
+            $this->addError($this->getErrorMessage($input, 'format'), rule: 'invalid');
             return false;
         }
 
@@ -146,19 +146,19 @@ class EmailValidator extends Rule
         $domain = strtolower(substr($input, strrpos($input, '@') + 1));
 
         if (($this->options['mx'] ?? false) === true && !$this->validateMX($domain)) {
-            $this->addError("The domain '{$domain}' does not have valid mail server (MX) records.");
+            $this->addError("The domain '{$domain}' does not have valid mail server (MX) records.", rule: 'mx');
             return false;
         }
 
         if (($this->options['dns'] ?? false) === true && !$this->validateDNS($domain)) {
-            $this->addError("The domain '{$domain}' is invalid or unresolvable.");
+            $this->addError("The domain '{$domain}' is invalid or unresolvable.", rule: 'dns');
             return false;
         }
 
         // 3. Blocked domains
         if ($blocked = $this->normalizeDomains($this->options['block'] ?? [])) {
             if (in_array($domain, $blocked, true)) {
-                $this->addError("The domain '{$domain}' is not allowed.");
+                $this->addError("The domain '{$domain}' is not allowed.", rule: 'block');
                 return false;
             }
         }
@@ -166,7 +166,7 @@ class EmailValidator extends Rule
         // 4. Allowed domains
         if ($allowed = $this->normalizeDomains($this->options['only'] ?? [])) {
             if (!in_array($domain, $allowed, true)) {
-                $this->addError("Only the following domains are allowed: " . implode(', ', $allowed));
+                $this->addError("Only the following domains are allowed: " . implode(', ', $allowed), rule: 'only');
                 return false;
             }
         }
@@ -251,14 +251,14 @@ class EmailValidator extends Rule
             }
 
             if (null !== $query->first()) {
-                $this->addError("The email address '{$email}' is already in use.");
+                $this->addError("The email address '{$email}' is already in use.", rule: 'unique');
                 return false;
             }
 
             return true;
 
         } catch (\Exception $e) {
-            $this->addError("Error checking email uniqueness: " . $e->getMessage());
+            $this->addError("Error checking email uniqueness: " . $e->getMessage(), rule: 'unique');
             return false;
         }
     }

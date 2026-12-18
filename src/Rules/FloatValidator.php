@@ -125,7 +125,7 @@ class FloatValidator extends Rule
         $sanitizedValue = $this->sanitizeFloat($value);
 
         if ($sanitizedValue === null) {
-            $this->addError("The provided value is not a valid floating-point number.");
+            $this->addError("The provided value is not a valid floating-point number.", rule: 'invalid');
             return false;
         }
 
@@ -133,7 +133,7 @@ class FloatValidator extends Rule
 
         // 2. Validate numeric data type
         if (!is_float($value) && !is_numeric($value)) {
-            $this->addError("The value must be a floating-point number.");
+            $this->addError("The value must be a floating-point number.", rule: 'invalid');
             return false;
         }
 
@@ -204,14 +204,14 @@ class FloatValidator extends Rule
     {
         if ($this->options['positive'] ?? false) {
             if ($value <= 0) {
-                $this->addError("The number must be positive (greater than 0).");
+                $this->addError("The number must be positive (greater than 0).", rule: 'positive');
                 return false;
             }
         }
 
         if ($this->options['negative'] ?? false) {
             if ($value >= 0) {
-                $this->addError("The number must be negative (less than 0).");
+                $this->addError("The number must be negative (less than 0).", rule: 'negative');
                 return false;
             }
         }
@@ -234,7 +234,7 @@ class FloatValidator extends Rule
             $max = (float) $max;
 
             if ($value < $min || $value > $max) {
-                $this->addError("The number must be between {$min} and {$max}.");
+                $this->addError("The number must be between {$min} and {$max}.", rule: 'range');
                 return false;
             }
 
@@ -248,7 +248,7 @@ class FloatValidator extends Rule
                 if (isset($this->options['format'])) {
                     $value = $min;
                 } else {
-                    $this->addError("The number must not be less than {$min}.");
+                    $this->addError("The number must not be less than {$min}.", rule: 'format');
                     return false;
                 }
             }
@@ -261,7 +261,7 @@ class FloatValidator extends Rule
                 if (isset($this->options['format'])) {
                     $value = $max;
                 } else {
-                    $this->addError("The number must not be greater than {$max}.");
+                    $this->addError("The number must not be greater than {$max}.", rule: 'max');
                     return false;
                 }
             }
@@ -289,7 +289,7 @@ class FloatValidator extends Rule
         $decimals = isset($parts[1]) ? strlen($parts[1]) : 0;
 
         if ($decimals > $precision) {
-            $this->addError("The number must not have more than {$precision} decimal place(s).");
+            $this->addError("The number must not have more than {$precision} decimal place(s).", rule: 'precision');
             return false;
         }
 

@@ -57,7 +57,8 @@ class Validator
                             $param,
                             $rule->message() ??
                             sprintf("Parameter %s is required for %s validation rule, while using %s validation pattern.", $param, self::getArgument($pattern), $pattern),
-                            $rule
+                            $rule,
+                            'required'
                         );
                         $valid = false;
                     }
@@ -86,7 +87,8 @@ class Validator
                         $param,
                         $rule->message() ??
                         sprintf("The %s confirmation does not match.", $param),
-                        $rule
+                        $rule,
+                        'confirm'
                     );
                     $valid = false;
                     continue;
@@ -105,7 +107,8 @@ class Validator
                             $param,
                             $rule->message() ??
                             sprintf("Parameter %s is not valid; expected a valid value for %s validation rule, got %s", $param, $rule->getArgument(), json_encode($value)),
-                            $rule
+                            $rule,
+                            'required'
                         );
                     }
                     $valid = false;
@@ -260,9 +263,9 @@ class Validator
         self::$errorLevel = null;
     }
 
-    private function log(string $parameter, string $message, Rule $rule): void
+    private function log(string $parameter, string $message, Rule $rule, ?string $opt = null): void
     {
         static::$errors[$parameter] = $message;
-        $rule->log($message);
+        $rule->log($message, $opt);
     }
 }

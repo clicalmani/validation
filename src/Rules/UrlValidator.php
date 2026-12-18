@@ -122,7 +122,7 @@ class UrlValidator extends Rule
         $sanitized = $this->sanitizeValue($value);
 
         if ($sanitized === null) {
-            $this->addError("The provided URL is invalid.");
+            $this->addError("The provided URL is invalid.", rule: 'invalid');
             return false;
         }
 
@@ -205,21 +205,21 @@ class UrlValidator extends Rule
     private function validateFormat(string $value): bool
     {
         if (filter_var($value, FILTER_VALIDATE_URL) === false) {
-            $this->addError("The URL '{$value}' is not valid.");
+            $this->addError("The URL '{$value}' is not valid.", rule: 'invalid');
             return false;
         }
 
         $parsed = parse_url($value);
 
         if ($parsed === false) {
-            $this->addError("Unable to parse the URL '{$value}'.");
+            $this->addError("Unable to parse the URL '{$value}'.", rule: 'invalid');
             return false;
         }
 
         $this->parsedUrl = $parsed;
 
         if (empty($parsed['host'])) {
-            $this->addError("The URL '{$value}' does not contain a valid domain name.");
+            $this->addError("The URL '{$value}' does not contain a valid domain name.", rule: 'invalid');
             return false;
         }
 
@@ -238,13 +238,14 @@ class UrlValidator extends Rule
         $scheme = $this->parsedUrl['scheme'] ?? null;
 
         if ($scheme === null) {
-            $this->addError("The URL does not contain a scheme (e.g., http, https).");
+            $this->addError("The URL does not contain a scheme (e.g., http, https).", rule: 'schemes');
             return false;
         }
 
         if (!in_array(strtolower($scheme), $schemes, true)) {
             $this->addError(
-                "The scheme '{$scheme}' is not allowed. Allowed schemes: " . implode(', ', $schemes)
+                "The scheme '{$scheme}' is not allowed. Allowed schemes: " . implode(', ', $schemes),
+                rule: 'schemes'
             );
             return false;
         }
@@ -273,7 +274,8 @@ class UrlValidator extends Rule
             }
             if (!$isAllowed) {
                 $this->addError(
-                    "The domain '{$host}' is not allowed. Allowed domains: " . implode(', ', $allowed)
+                    "The domain '{$host}' is not allowed. Allowed domains: " . implode(', ', $allowed),
+                    rule: 'allowedDomains'
                 );
                 return false;
             }
@@ -283,7 +285,7 @@ class UrlValidator extends Rule
         if ($blocked = $this->options['blockedDomains'] ?? null) {
             foreach ($blocked as $domain) {
                 if ($host === $domain || str_ends_with($host, '.' . ltrim($domain, '.'))) {
-                    $this->addError("The domain '{$host}' is blocked.");
+                    $this->addError("The domain '{$host}' is blocked.", rule: 'blockedDomains');
                     return false;
                 }
             }
@@ -309,7 +311,8 @@ class UrlValidator extends Rule
 
         if ($allowedPorts && !in_array($port, $allowedPorts, true)) {
             $this->addError(
-                "The port '{$port}' is not allowed. Allowed ports: " . implode(', ', $allowedPorts)
+                "The port '{$port}' is not allowed. Allowed ports: " . implode(', ', $allowedPorts),
+                rule: 'allowedPorts'
             );
             return false;
         }
@@ -325,7 +328,8 @@ class UrlValidator extends Rule
         if (isset($standardPorts[$scheme]) && $port !== $standardPorts[$scheme]) {
             if (!$allowedPorts || !in_array($port, $allowedPorts, true)) {
                 $this->addError(
-                    "The port '{$port}' is non-standard for the '{$scheme}' scheme. Standard port: {$standardPorts[$scheme]}."
+                    "The port '{$port}' is non-standard for the '{$scheme}' scheme. Standard port: {$standardPorts[$scheme]}.",
+                    rule: 'allowedPorts'
                 );
                 return false;
             }
@@ -345,7 +349,7 @@ class UrlValidator extends Rule
         $host = $this->parsedUrl['host'] ?? '';
 
         if (!checkdnsrr($host, 'A') && !checkdnsrr($host, 'AAAA') && !checkdnsrr($host, 'MX')) {
-            $this->addError("The domain '{$host}' does not exist or has no valid DNS records.");
+            $this->addError("The domain '{$host}' does not exist or has no valid DNS records.", rule: 'dns');
             return false;
         }
 

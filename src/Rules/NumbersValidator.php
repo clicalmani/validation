@@ -153,7 +153,7 @@ class NumbersValidator extends Rule
         $value = $this->normalizeInput($value);
         
         if ($value === null) {
-            $this->addError("The provided array of numbers is invalid.");
+            $this->addError("The provided array of numbers is invalid.", rule: 'invalid');
             return false;
         }
 
@@ -193,9 +193,9 @@ class NumbersValidator extends Rule
         // 6. Verify processing results
         if (!empty($this->errors)) {
             if (count($this->errors) === 1) {
-                $this->addError($this->errors[0]);
+                $this->addError($this->errors[0], rule: 'invalid');
             } else {
-                $this->addError(count($this->errors) . " invalid element(s) out of " . count($value) . ".");
+                $this->addError(count($this->errors) . " invalid element(s) out of " . count($value) . ".", rule: 'invalid');
             }
             return false;
         }
@@ -262,14 +262,14 @@ class NumbersValidator extends Rule
 
         if ($min = $this->options['minItems'] ?? null) {
             if ($count < $min) {
-                $this->addError("The array must contain at least {$min} item(s), {$count} provided.");
+                $this->addError("The array must contain at least {$min} item(s), {$count} provided.", rule: 'minItems');
                 return false;
             }
         }
 
         if ($max = $this->options['maxItems'] ?? null) {
             if ($count > $max) {
-                $this->addError("The array must contain at most {$max} item(s), {$count} provided.");
+                $this->addError("The array must contain at most {$max} item(s), {$count} provided.", rule: 'maxItems');
                 return false;
             }
         }
@@ -287,7 +287,7 @@ class NumbersValidator extends Rule
     {
         // Verify numeric base type
         if (!is_numeric($value)) {
-            $this->addError("The value '{$value}' is not a valid number.");
+            $this->addError("The value '{$value}' is not a valid number.", rule: 'invalid');
             return false;
         }
 
@@ -326,49 +326,49 @@ class NumbersValidator extends Rule
         switch ($type) {
             case 'integer':
                 if (!is_int($value) && !ctype_digit((string) $value)) {
-                    $this->addError("The value '{$value}' must be an integer.");
+                    $this->addError("The value '{$value}' must be an integer.", rule: 'type');
                     return false;
                 }
                 break;
 
             case 'float':
                 if (!is_float($value) && !preg_match('/^\d+\.\d+$/', (string) $value)) {
-                    $this->addError("The value '{$value}' must be a decimal.");
+                    $this->addError("The value '{$value}' must be a decimal.", rule: 'type');
                     return false;
                 }
                 break;
 
             case 'positive':
                 if ($value <= 0) {
-                    $this->addError("The value '{$value}' must be positive.");
+                    $this->addError("The value '{$value}' must be positive.", rule: 'type');
                     return false;
                 }
                 break;
 
             case 'negative':
                 if ($value >= 0) {
-                    $this->addError("The value '{$value}' must be negative.");
+                    $this->addError("The value '{$value}' must be negative.", rule: 'type');
                     return false;
                 }
                 break;
 
             case 'natural':
                 if ($value < 0 || (!is_int($value) && !ctype_digit((string) $value))) {
-                    $this->addError("The value '{$value}' must be a natural integer.");
+                    $this->addError("The value '{$value}' must be a natural integer.", rule: 'type');
                     return false;
                 }
                 break;
 
             case 'even':
                 if ((!is_int($value) && !ctype_digit((string) $value)) || ((int) $value % 2 !== 0)) {
-                    $this->addError("The value '{$value}' must be an even integer.");
+                    $this->addError("The value '{$value}' must be an even integer.", rule: 'type');
                     return false;
                 }
                 break;
 
             case 'odd':
                 if ((!is_int($value) && !ctype_digit((string) $value)) || ((int) $value % 2 === 0)) {
-                    $this->addError("The value '{$value}' must be an odd integer.");
+                    $this->addError("The value '{$value}' must be an odd integer.", rule: 'type');
                     return false;
                 }
                 break;
@@ -389,12 +389,12 @@ class NumbersValidator extends Rule
         $max = $this->options['max'] ?? null;
 
         if ($min !== null && $value < $min) {
-            $this->addError("The value '{$value}' must not be less than {$min}.");
+            $this->addError("The value '{$value}' must not be less than {$min}.", rule: 'min');
             return false;
         }
 
         if ($max !== null && $value > $max) {
-            $this->addError("The value '{$value}' must not be greater than {$max}.");
+            $this->addError("The value '{$value}' must not be greater than {$max}.", rule: 'max');
             return false;
         }
 
@@ -420,7 +420,7 @@ class NumbersValidator extends Rule
         $max = (float) $max;
 
         if ($value < $min || $value > $max) {
-            $this->addError("The value '{$value}' must be between {$min} and {$max}.");
+            $this->addError("The value '{$value}' must be between {$min} and {$max}.", rule: 'range');
             return false;
         }
 

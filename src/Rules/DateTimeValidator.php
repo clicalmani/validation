@@ -136,7 +136,7 @@ class DateTimeValidator extends DateBase
         $input = $this->normalizeDateTime($dateTime);
 
         if ($input === null) {
-            $this->addError("The provided date/time is invalid or empty.");
+            $this->addError("The provided date/time is invalid or empty.", rule: 'invalid');
             return false;
         }
 
@@ -173,7 +173,7 @@ class DateTimeValidator extends DateBase
         $parsedString = $this->parsedDate->format($this->validFormat ?? 'Y-m-d H:i:s');
         
         if ($parsedString !== $dateTime && !$this->isFormatEquivalent($dateTime, $parsedString)) {
-            $this->addError("The date/time '{$dateTime}' is invalid.");
+            $this->addError("The date/time '{$dateTime}' is invalid.", rule: 'format');
             return false;
         }
 
@@ -293,7 +293,7 @@ class DateTimeValidator extends DateBase
             return true;
         }
 
-        $this->addError($this->getFormatErrorMessage($dateTime, $formats));
+        $this->addError($this->getFormatErrorMessage($dateTime, $formats), rule: 'format');
         return false;
     }
 
@@ -304,7 +304,7 @@ class DateTimeValidator extends DateBase
             $this->validFormat = 'Y-m-d H:i:s';
             return true;
         } catch (Exception $e) {
-            $this->addError("The relative date/time '{$dateTime}' is invalid.");
+            $this->addError("The relative date/time '{$dateTime}' is invalid.", rule: 'format');
             return false;
         }
     }

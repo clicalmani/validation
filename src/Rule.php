@@ -118,9 +118,13 @@ class Rule extends InputParser implements RuleInterface
      * Enregistre une erreur de validation de la valeur.
      * L'option `message` prime ; {param}, {value} et placeholders() sont substitués.
      */
-    protected function addError(string $message, mixed $value = null): void
+    protected function addError(string $message, mixed $value = null, ?string $rule = null): void
     {
-        $message = $this->options['message'] ?? $message;
+        $custom = json_decode($this->options['message'] ?? '', true);
+
+        if ($rule !== null && is_array($custom)) {
+            $message = $custom['confirm'] ?? $custom['required'] ?? $custom['invalid'] && $custom[$rule] ?? $message;
+        }
 
         $message = strtr($message, [
             '{param}' => (string) $this->parameter,
@@ -128,7 +132,7 @@ class Rule extends InputParser implements RuleInterface
         ] + $this->placeholders());
 
         $this->errors[] = $message;
-        $this->log($message);
+        $this->log($message, $rule);
     }
 
     public function getErrors(): array { return $this->errors; }
@@ -141,26 +145,26 @@ class Rule extends InputParser implements RuleInterface
         return '`' . str_replace('`', '``', $identifier) . '`';
     }
 
-    public function log(?string $message = null) : void
+    public function log(?string $message = null, ?string $rule = null): void
     {
-        if (Request::current()?->hasHeader('X-Inertia')) {
-            $errors = json_decode(session()->get('errors', '{}'), true);
-        
-            if ($request = Request::current() AND $errorBag = $request->getHeaderLine('X-Inertia-Error-Bag')) {
-                $errors[$errorBag][$this->parameter] = $message;
-            } else $errors[$this->parameter] = $message;
+        $request = Request::current();
+
+        if ($request?->hasHeader('X-Inertia')) {
+            $error = [$this->parameter => $rule !== null ? [$rule => $message] : $message];
             
-            session()->set('errors', json_encode($errors));
+            if ($bag = $request->getHeaderLine('X-Inertia-Error-Bag')) {
+                $error = [$bag => $error];
+            }
+
+            session()->set('errors', json_encode($error));
 
             return;
         }
 
-        switch (Validator::getErrorLevel()) {
-            case Validator::ERROR_SILENCE: break;
-            case Validator::ERROR_WARNING:
-                Log::warning($message, self::class, __LINE__);
-                break;
-            case Validator::ERROR_THROW: throw new ValidationException($message);
-        }
+        match (Validator::getErrorLevel()) {
+            Validator::ERROR_WARNING => Log::warning($message, self::class, __LINE__),
+            Validator::ERROR_THROW => throw new ValidationException($message),
+            default => null,
+        };
     }
 }

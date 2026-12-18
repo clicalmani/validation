@@ -168,7 +168,7 @@ class StringsValidator extends Rule
         $items = $this->normalizeInput($value);
         
         if ($items === null) {
-            $this->addError("The provided string array is invalid.");
+            $this->addError("The provided string array is invalid.", rule: 'invalid');
             return false;
         }
 
@@ -212,11 +212,11 @@ class StringsValidator extends Rule
         // 6. Output validation checks
         if (!empty($this->invalidStrings)) {
             if (count($this->invalidStrings) === 1) {
-                $this->addError($this->errors[0]);
+                $this->addError($this->errors[0], rule: 'invalid');
             } else {
                 $total = count($items);
                 $invalidCount = count($this->invalidStrings);
-                $this->addError("{$invalidCount} invalid item(s) found out of {$total}.");
+                $this->addError("{$invalidCount} invalid item(s) found out of {$total}.", rule: 'invalid');
             }
 
             return false;
@@ -284,14 +284,14 @@ class StringsValidator extends Rule
 
         if ($min = $this->options['minItems'] ?? null) {
             if ($count < $min) {
-                $this->addError("The array must contain at least {$min} item(s), {$count} provided.");
+                $this->addError("The array must contain at least {$min} item(s), {$count} provided.", rule: 'minItems');
                 return false;
             }
         }
 
         if ($max = $this->options['maxItems'] ?? null) {
             if ($count > $max) {
-                $this->addError("The array must contain at most {$max} item(s), {$count} provided.");
+                $this->addError("The array must contain at most {$max} item(s), {$count} provided.", rule: 'maxItems');
                 return false;
             }
         }
@@ -310,7 +310,7 @@ class StringsValidator extends Rule
     {
         // 1. Scalar cast evaluation
         if (!is_string($item) && !is_numeric($item)) {
-            $this->addError("Element at index {$index} is not a valid string.");
+            $this->addError("Element at index {$index} is not a valid string.", rule: 'invalid');
             return false;
         }
 
@@ -385,7 +385,8 @@ class StringsValidator extends Rule
         if ($exactLength = $this->options['length'] ?? null) {
             if ($length !== $exactLength) {
                 $this->addError(
-                    "Element at index {$index} ('{$value}') must contain exactly {$exactLength} characters."
+                    "Element at index {$index} ('{$value}') must contain exactly {$exactLength} characters.",
+                    rule: 'length'
                 );
                 return false;
             }
@@ -396,7 +397,8 @@ class StringsValidator extends Rule
         if ($min = $this->options['min'] ?? null) {
             if ($length < $min) {
                 $this->addError(
-                    "Element at index {$index} ('{$value}') must contain at least {$min} characters."
+                    "Element at index {$index} ('{$value}') must contain at least {$min} characters.",
+                    rule: 'min'
                 );
                 return false;
             }
@@ -406,7 +408,8 @@ class StringsValidator extends Rule
         if ($max = $this->options['max'] ?? null) {
             if ($length > $max) {
                 $this->addError(
-                    "Element at index {$index} ('{$value}') must not exceed {$max} characters."
+                    "Element at index {$index} ('{$value}') must not exceed {$max} characters.",
+                    rule: 'max'
                 );
                 return false;
             }
@@ -442,7 +445,8 @@ class StringsValidator extends Rule
 
         if (!$valid) {
             $this->addError(
-                "Element at index {$index} ('{$value}') does not match the '{$format}' format."
+                "Element at index {$index} ('{$value}') does not match the '{$format}' format.",
+                rule: 'format'
             );
             return false;
         }

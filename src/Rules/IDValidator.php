@@ -44,6 +44,13 @@ class IDValidator extends Rule
     protected $primaryKey;
 
     /**
+     * List of validation error messages encountered during execution.
+     *
+     * @var array<int, string>
+     */
+    protected array $errors = [];
+
+    /**
      * Returns the array configuration schema for supported rule options.
      *
      * @return array<string, array{
@@ -99,6 +106,7 @@ class IDValidator extends Rule
     public function validate(mixed &$value): bool
     {
         if (null === $value || $value === '') {
+            $this->addError("The provided value is null or empty.", rule: 'required');
             return false;
         }
 
@@ -121,7 +129,14 @@ class IDValidator extends Rule
             $query->withTrashed();
         }
 
-        return null !== $query->first();
+        $row = $query->first();
+
+        if (!$row) {
+            $this->addError("No record found for the provided value in the {$this->model} model.", rule: 'model');
+            return false;
+        }
+
+        return true;
     }
 
     /**
@@ -168,5 +183,15 @@ class IDValidator extends Rule
         }
 
         return [$criteria, $bindings];
+    }
+
+    /**
+     * Formats and returns the primary validation error message.
+     *
+     * @return string|null
+     */
+    public function message(): ?string
+    {
+        return $this->errors[0] ?? "The string '{$this->parameter}' is invalid.";
     }
 }
